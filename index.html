@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EEU Prepaid / የቅድመ ክፍያ ኤሌክትሪክ</title>
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --text:#14202b; --muted:#5b6b78; --line:#d5dde4;
+  --blue:#1b4f9c; --green:#3f8f22; --bad:#b3261e; --ok:#2e7d32; --warn-bg:#fff4d6; --warn-text:#6b4e00;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10171d; --surface:#18222b; --text:#e8eef3; --muted:#9bacb9; --line:#2c3a46;
+    --blue:#6aa2f0; --green:#7fcf5a; --bad:#ff8a80; --ok:#81c784; --warn-bg:#3a3000; --warn-text:#ffe08a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic","Nyala",sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:12px 14px 40px}
+.banner{background:var(--warn-bg);color:var(--warn-text);font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.brand{font-weight:600;font-size:17px;border-left:4px solid var(--green);padding-left:10px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 2px;color:var(--muted);font-weight:500}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.amt{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 0}
+.amt.on{border-color:var(--blue);color:var(--blue);font-weight:600;box-shadow:inset 0 0 0 1px var(--blue)}
+.kwh{margin:10px 0;color:var(--muted)}
+.kwh b{color:var(--text)}
+.primary{width:100%;background:var(--green);color:#fff;border:0;border-radius:8px;padding:12px;font-weight:600;margin-top:6px}
+.primary:disabled,.ghost:disabled,.secondary:disabled{opacity:.55;cursor:not-allowed}
+.secondary{width:100%;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px;margin-top:6px}
+.small{padding:4px 10px;font-size:13px;width:auto;margin:0}
+.msg{min-height:1.2em;margin-top:8px;font-size:14px;font-weight:500}
+.msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+.sum{font-weight:600;margin-bottom:6px}
+.sep{border-top:1px solid var(--line);margin:14px 0 4px}
+.wake{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+.tk{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.tk:last-child{border-bottom:0}
+.tk .ref{font-weight:600}
+.tk .meta{color:var(--muted);font-size:13px}
+.cardgfx{background:#1b4f9c;color:#fff;border-radius:10px;padding:10px 12px;min-height:96px;position:relative;overflow:hidden}
+.cardgfx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:#3f8f22}
+.cardgfx .cg-top{font-weight:700;letter-spacing:1px}
+.cardgfx .cg-mid{margin-top:14px;font-size:14px}
+.cardgfx .cg-mid b{font-size:18px}
+.mrow{display:flex;gap:12px;align-items:stretch;margin:6px 0 4px}
+.mrow>div{flex:1;min-width:0}
+.meterbox{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.lcd{background:#1b2a22;color:#9fe39a;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;border-radius:4px;padding:6px 8px;min-height:44px}
+.lcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rfid{margin-top:8px;border:1px dashed var(--line);border-radius:6px;text-align:center;font-size:12px;color:var(--muted);padding:10px 0}
+.lcd.flash{animation:none}
+@media (prefers-reduced-motion:no-preference){
+  #cardGfxM{transition:transform .45s ease}
+  #cardGfxM.tapped{transform:translateX(18px)}
+  .lcd.flash{animation:fl .9s ease-out 1}
+  @keyframes fl{0%{opacity:.3}100%{opacity:1}}
+}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner" data-i="banner"></div>
+  <div class="top">
+    <div class="brand" data-i="brand"></div>
+    <button class="ghost" id="lang" type="button"></button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab on" type="button" data-tab="buy" data-i="tBuy"></button>
+    <button class="tab" type="button" data-tab="hist" data-i="tHist"></button>
+    <button class="tab" type="button" data-tab="meter" data-i="tMeter"></button>
+    <button class="tab" type="button" data-tab="cs" data-i="tCs"></button>
+  </div>
+  <div class="wake" id="wake" hidden data-i="wake"></div>
+
+  <section id="p-buy">
+    <div class="card">
+      <label for="meter" data-i="meterLbl"></label>
+      <input id="meter" inputmode="numeric" maxlength="11" autocomplete="off">
+      <div class="hint" data-i="demoHint"></div>
+      <label data-i="amtLbl"></label>
+      <div class="grid" id="amts">
+        <button class="amt" type="button" data-a="50">50</button>
+        <button class="amt on" type="button" data-a="100">100</button>
+        <button class="amt" type="button" data-a="200">200</button>
+        <button class="amt" type="button" data-a="500">500</button>
+      </div>
+      <input id="custom" type="number" min="1" max="10000" step="1" inputmode="numeric" data-ph="customPh">
+      <div class="kwh"><span data-i="est"></span> <b id="kwh">45.5</b> kWh</div>
+      <button class="primary" id="goPay" type="button" data-i="payBtn"></button>
+      <div class="msg" id="buyErr" role="alert"></div>
+    </div>
+
+    <div class="card" id="payCard" hidden>
+      <div class="sum" id="sum"></div>
+      <div id="sbxFields">
+        <label for="phone" data-i="phoneLbl"></label>
+        <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="09XXXXXXXX" autocomplete="off">
+        <label for="pin" data-i="pinLbl"></label>
+        <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+        <div class="hint" data-i="pinHint"></div>
+      </div>
+      <button class="primary" id="confirm" type="button" data-i="confirmBtn"></button>
+      <div class="msg" id="payMsg" role="alert"></div>
+    </div>
+
+    <div class="card" id="resCard" hidden>
+      <div class="sum" id="paidSum"></div>
+      <div class="cardgfx">
+        <div class="cg-top">EEU</div>
+        <div class="cg-mid"><span data-i="pendLbl"></span> <b class="cardpend">0.0 kWh</b></div>
+      </div>
+      <button class="primary" id="writeBtn" type="button" data-i="writeBtn"></button>
+      <div class="hint" data-i="writeHint"></div>
+      <div class="msg" id="wrMsg" role="status"></div>
+      <button class="secondary" id="goMeter" type="button" hidden data-i="goMeter"></button>
+    </div>
+  </section>
+
+  <section id="p-hist" hidden>
+    <div class="card">
+      <label for="hMeter" data-i="meterLbl"></label>
+      <input id="hMeter" inputmode="numeric" maxlength="11" autocomplete="off">
+      <button class="secondary" id="hLoad" type="button" data-i="hLoad"></button>
+      <div class="msg" id="hMsg" role="alert"></div>
+      <div id="hList"></div>
+    </div>
+  </section>
+
+  <section id="p-meter" hidden>
+    <div class="card">
+      <div class="sum" data-i="meterTitle"></div>
+      <label for="mMeter" data-i="meterLbl"></label>
+      <input id="mMeter" inputmode="numeric" maxlength="11" autocomplete="off">
+      <div class="mrow">
+        <div id="cardGfxM" class="cardgfx">
+          <div class="cg-top">EEU</div>
+          <div class="cg-mid"><span data-i="pendLbl"></span><br><b class="cardpend">0.0 kWh</b></div>
+        </div>
+        <div class="meterbox">
+          <div class="lcd" id="lcd"><div id="lcd1">READY</div><div id="lcd2">-- kWh</div></div>
+          <div class="rfid">RFID</div>
+        </div>
+      </div>
+      <button class="primary" id="tap" type="button" data-i="tapBtn"></button>
+      <div class="hint" data-i="tapHint"></div>
+      <div class="msg" id="tapMsg" role="status"></div>
+    </div>
+  </section>
+
+  <section id="p-cs" hidden>
+    <div class="card">
+      <label for="csMeter" data-i="meterLbl"></label>
+      <input id="csMeter" inputmode="numeric" maxlength="11" autocomplete="off">
+      <label for="csIssue" data-i="csIssue"></label>
+      <select id="csIssue">
+        <option value="token_not_working" data-i="is_token_not_working"></option>
+        <option value="payment_no_token" data-i="is_payment_no_token"></option>
+        <option value="meter_fault" data-i="is_meter_fault"></option>
+        <option value="other" data-i="is_other"></option>
+      </select>
+      <label for="csDesc" data-i="csDesc"></label>
+      <textarea id="csDesc" rows="3"></textarea>
+      <button class="primary" id="csSubmit" type="button" data-i="csSubmit"></button>
+      <div class="msg" id="csMsg" role="alert"></div>
+    </div>
+    <div class="card">
+      <div class="sum" data-i="csList"></div>
+      <div id="tkList"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var T = {
+am:{
+  banner:'ፕሮቶታይፕ፦ የቴሌብር ሳንድቦክስ ማስመሰያ ነው፣ እውነተኛ ክፍያ አይደለም።',
+  brand:'የኢትዮጵያ ኤሌክትሪክ አገልግሎት',
+  tBuy:'ግዛ', tHist:'ታሪክ', tMeter:'ቆጣሪ', tCs:'ድጋፍ',
+  meterLbl:'የቆጣሪ ቁጥር (11 አሃዝ)',
+  demoHint:'የሙከራ ቆጣሪዎች፦ 12345678911 ወይም 10000000001',
+  amtLbl:'መጠን (ብር)', customPh:'ሌላ መጠን', est:'ግምታዊ፦',
+  payBtn:'በቴሌብር ክፈል',
+  phoneLbl:'የቴሌብር ስልክ ቁጥር', pinLbl:'ባለ 6 አሃዝ ፒን',
+  pinHint:'ለሙከራ ማንኛውም 6 አሃዝ ይሰራል። 000000 ክፍያው እንዳይሳካ ያደርጋል። እውነተኛ ፒንዎን አይጠቀሙ።',
+  confirmBtn:'ክፍያውን አረጋግጥ',
+  continueBtn:'ወደ ቴሌብር ቀጥል',
+  checking:'ክፍያው እየተረጋገጠ ነው...',
+  stillPending:'ክፍያው ገና አልተረጋገጠም። ከጥቂት ደቂቃ በኋላ ታሪክ ትር ላይ "ክፍያ አረጋግጥ" ይንኩ።',
+  checkBtn:'ክፍያ አረጋግጥ',
+  startErr:'ቴሌብርን መጀመር አልተቻለም። እንደገና ይሞክሩ።',
+  success:'ክፍያ ተሳክቷል', fail:'ክፍያ አልተሳካም። እንደገና ይሞክሩ።',
+  paidKwh:'የተከፈለ ክሬዲት፦',
+  pendLbl:'በካርዱ ላይ፦',
+  writeBtn:'ክሬዲቱን ካርዱ ላይ ጻፍ',
+  writeHint:'በእውነተኛው ሥርዓት ይህ የሚደረገው በEEU መሸጫ ጣቢያ ነው።',
+  written:'ክሬዲቱ ካርዱ ላይ ተጽፏል። አሁን ካርዱን ቆጣሪው ላይ ይንኩ።',
+  already:'ይህ ክሬዲት ካርዱ ላይ አስቀድሞ አለ።',
+  goMeter:'ወደ ቆጣሪ ሂድ',
+  meterTitle:'የቆጣሪ ማስመሰያ',
+  tapBtn:'ካርዱን ቆጣሪው ላይ ንካ',
+  tapHint:'ካርዱ የRFID ምልክቱ ላይ ሲነካ ቆጣሪው ያነበዋል።',
+  emptyCard:'ካርዱ ላይ ክሬዲት የለም። መጀመሪያ ግዛና ካርዱ ላይ ጻፍ።',
+  added:'ተጨምሯል',
+  accepted:'ካርድ ተቀባይነት አግኝቷል', notAccepted:'ካርድ ተቀባይነት አላገኘም',
+  meterErr:'ትክክለኛ 11 አሃዝ ቁጥር ያስገቡ', amtErr:'ትክክለኛ መጠን ያስገቡ (ከ1 እስከ 10,000)',
+  phoneErr:'ትክክለኛ ስልክ ቁጥር ያስገቡ (09 ወይም 07 ጀምሮ)', pinErr:'6 አሃዝ ፒን ያስገቡ',
+  noMeter:'ቆጣሪው አልተገኘም። የሙከራ ቆጣሪ ቁጥር ይጠቀሙ።',
+  netErr:'ከሰርቨሩ ጋር መገናኘት አልተቻለም።', timeout:'ሰርቨሩ አልመለሰም። እንደገና ይሞክሩ።',
+  wake:'ሰርቨሩ እየነቃ ነው፣ እስከ አንድ ደቂቃ ሊወስድ ይችላል...',
+  hLoad:'ታሪክ አምጣ', histEmpty:'ለዚህ ቆጣሪ ምንም ግዢ የለም።',
+  cDate:'ቀን', cAmt:'ብር', cKwh:'ኪ.ወ.ሰ', cStatus:'ሁኔታ', cAct:'ካርድ',
+  st_PENDING:'በመጠባበቅ ላይ', st_PAID:'የተከፈለ', st_LOADED:'የተጫነ', st_FAILED:'ያልተሳካ',
+  onCard:'ካርዱ ላይ ነው', wrOne:'ካርዱ ላይ ጻፍ',
+  csIssue:'የችግር አይነት', csDesc:'መግለጫ', csSubmit:'ቅሬታ አስገባ',
+  is_token_not_working:'ክሬዲት አይሰራም', is_payment_no_token:'ገንዘብ ተቀንሷል፣ ክሬዲት አልመጣም',
+  is_meter_fault:'የቆጣሪ ብልሽት', is_other:'ሌላ',
+  csRef:'ማጣቀሻ', csList:'የገቡ ቅሬታዎች', csEmpty:'ምንም ቅሬታ የለም።', descErr:'መግለጫ ያስገቡ'
+},
+en:{
+  banner:'Prototype: simulated Telebirr sandbox, not a real payment.',
+  brand:'Ethiopian Electric Utility',
+  tBuy:'Buy', tHist:'History', tMeter:'Meter', tCs:'Support',
+  meterLbl:'Meter number (11 digits)',
+  demoHint:'Demo meters: 12345678911 or 10000000001',
+  amtLbl:'Amount (ETB)', customPh:'Other amount', est:'Estimated:',
+  payBtn:'Pay with Telebirr',
+  phoneLbl:'Telebirr phone number', pinLbl:'6-digit PIN',
+  pinHint:'Any 6 digits work in this demo. 000000 makes the payment fail. Do not use your real PIN.',
+  confirmBtn:'Confirm payment',
+  continueBtn:'Continue to Telebirr',
+  checking:'Checking your payment...',
+  stillPending:'Payment not confirmed yet. In a few minutes, open the History tab and tap "Check payment".',
+  checkBtn:'Check payment',
+  startErr:'Could not start Telebirr. Please try again.',
+  success:'Payment successful', fail:'Payment failed. Please try again.',
+  paidKwh:'Paid credit:',
+  pendLbl:'On card:',
+  writeBtn:'Write credit to card',
+  writeHint:'In the real system this happens at an EEU vending point.',
+  written:'Credit written to the card. Now tap the card on the meter.',
+  already:'This credit is already on the card.',
+  goMeter:'Go to meter',
+  meterTitle:'Meter simulator',
+  tapBtn:'Tap card on meter',
+  tapHint:'The meter reads the card when it touches the RFID mark.',
+  emptyCard:'No credit on the card. Buy first, then write it to the card.',
+  added:'added',
+  accepted:'CARD ACCEPTED', notAccepted:'CARD NOT ACCEPTED',
+  meterErr:'Enter a valid 11-digit number', amtErr:'Enter a valid amount (1 to 10,000)',
+  phoneErr:'Enter a valid phone number (starts with 09 or 07)', pinErr:'Enter a 6-digit PIN',
+  noMeter:'Meter not found. Use a demo meter number.',
+  netErr:'Could not reach the server.', timeout:'The server did not respond. Please try again.',
+  wake:'The server is waking up. This can take up to a minute...',
+  hLoad:'Show history', histEmpty:'No purchases for this meter.',
+  cDate:'Date', cAmt:'ETB', cKwh:'kWh', cStatus:'Status', cAct:'Card',
+  st_PENDING:'Pending', st_PAID:'Paid', st_LOADED:'Loaded', st_FAILED:'Failed',
+  onCard:'On card', wrOne:'Write to card',
+  csIssue:'Issue type', csDesc:'Description', csSubmit:'Submit report',
+  is_token_not_working:'Credit not working', is_payment_no_token:'Payment deducted, no credit',
+  is_meter_fault:'Meter fault', is_other:'Other',
+  csRef:'Ref', csList:'Submitted reports', csEmpty:'No reports yet.', descErr:'Enter a description'
+}};
+
+var TARIFF = 2.2;
+var lang = 'am', amount = 100, useCustom = false;
+var order = null, histRows = [], histLoaded = false, tickets = [], mode = 'sandbox';
+
+function loadCard(){
+  try {
+    var s = localStorage.getItem('eeu_card');
+    if (s) {
+      var c = JSON.parse(s);
+      if (c && Array.isArray(c.items)) {
+        c.items = c.items.filter(function(i){
+          return i && /^\d{20}$/.test(String(i.token)) && isFinite(Number(i.kwh)) && /^\d{11}$/.test(String(i.meter));
+        }).map(function(i){ return { token:String(i.token), kwh:Number(i.kwh), meter:String(i.meter), order:String(i.order||'') }; });
+        return c;
+      }
+    }
+  } catch (e) {}
+  return { items: [] };
+}
+var card = loadCard();
+function saveCard(){ try { localStorage.setItem('eeu_card', JSON.stringify(card)); } catch (e) {} }
+function pendingKwh(){ return card.items.reduce(function(a, i){ return a + i.kwh; }, 0); }
+function onCardOrder(oid){ return card.items.some(function(i){ return i.order === String(oid); }); }
+function localOrders(){
+  try {
+    var a = JSON.parse(localStorage.getItem('eeu_orders') || '[]');
+    if (Array.isArray(a)) return a.filter(function(o){
+      return o && /^\d{8,24}$/.test(String(o.id)) && typeof o.secret === 'string' && /^\d{11}$/.test(String(o.meter));
+    });
+  } catch (e) {}
+  return [];
+}
+function saveLocalOrder(o){
+  var a = localOrders().filter(function(x){ return x.id !== String(o.id); });
+  a.unshift({ id: String(o.id), secret: String(o.secret), meter: String(o.meter), amount: Number(o.amount), kwh: Number(o.kwh) });
+  try { localStorage.setItem('eeu_orders', JSON.stringify(a.slice(0, 30))); } catch (e) {}
+}
+function getLocalOrder(id){
+  var a = localOrders();
+  for (var i = 0; i < a.length; i++) { if (a[i].id === String(id)) return a[i]; }
+  return null;
+}
+function addToCard(token, kwh, meter, oid){
+  for (var k = 0; k < card.items.length; k++) { if (card.items[k].token === String(token)) return false; }
+  card.items.push({ token: String(token), kwh: Number(kwh), meter: String(meter), order: String(oid || '') });
+  saveCard(); renderCard();
+  return true;
+}
+
+function $(id){ return document.getElementById(id); }
+function t(k){ return (T[lang] && T[lang][k]) || k; }
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function setMsg(id, text, cls){ var e = $(id); e.textContent = text || ''; e.className = 'msg ' + (cls || ''); }
+function digitsOnly(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/\D/g, ''); }); }
+function lcd(a, b){
+  $('lcd1').textContent = a; $('lcd2').textContent = b;
+  var l = $('lcd'); l.classList.remove('flash'); void l.offsetWidth; l.classList.add('flash');
+}
+
+function api(path, opts){
+  var ctl = new AbortController();
+  var timer = setTimeout(function(){ ctl.abort(); }, 70000);
+  var init = { headers: {'Content-Type':'application/json'}, signal: ctl.signal };
+  if (opts) { init.method = opts.method; init.body = opts.body; }
+  return fetch(path, init).then(function(r){
+    return r.json().catch(function(){ return null; }).then(function(data){
+      if (!r.ok) {
+        var msg = (data && typeof data.detail === 'string') ? data.detail : ('Error ' + r.status);
+        var err = new Error(msg); err.status = r.status; throw err;
+      }
+      return data;
+    });
+  }).finally(function(){ clearTimeout(timer); });
+}
+function errText(e){
+  if (e && e.name === 'AbortError') return t('timeout');
+  if (e instanceof TypeError) return t('netErr');
+  return (e && e.message) || t('netErr');
+}
+function busy(btn, work){
+  btn.disabled = true;
+  var wake = setTimeout(function(){ $('wake').hidden = false; }, 4000);
+  return Promise.resolve().then(work).catch(function(){}).then(function(){
+    clearTimeout(wake); $('wake').hidden = true; btn.disabled = false;
+  });
+}
+
+function renderCard(){
+  var txt = pendingKwh().toFixed(1) + ' kWh';
+  document.querySelectorAll('.cardpend').forEach(function(e){ e.textContent = txt; });
+}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(function(e){ e.textContent = t(e.getAttribute('data-i')); });
+  document.querySelectorAll('[data-ph]').forEach(function(e){ e.placeholder = t(e.getAttribute('data-ph')); });
+  $('lang').textContent = (lang === 'am') ? 'English' : 'አማርኛ';
+  renderHistory(); renderTickets(); renderCard();
+  if (order) {
+    $('sum').textContent = order.amount + ' ETB = ' + order.kwh + ' kWh';
+    if (order.token) $('paidSum').textContent = t('paidKwh') + ' ' + order.kwh + ' kWh';
+  }
+}
+$('lang').addEventListener('click', function(){ lang = (lang === 'am') ? 'en' : 'am'; applyLang(); });
+
+function showTab(w){
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-tab') === w); });
+  ['buy','hist','meter','cs'].forEach(function(n){ $('p-' + n).hidden = (n !== w); });
+  var m = $('meter').value.trim();
+  if (/^\d{11}$/.test(m)) {
+    if (w === 'hist' && !$('hMeter').value) $('hMeter').value = m;
+    if (w === 'cs' && !$('csMeter').value) $('csMeter').value = m;
+    if (w === 'meter' && !$('mMeter').value) $('mMeter').value = m;
+  }
+}
+document.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+});
+
+['meter','phone','pin','hMeter','csMeter','mMeter'].forEach(function(id){ digitsOnly($(id)); });
+
+function getAmt(){ return useCustom ? parseFloat($('custom').value) : amount; }
+function updateKwh(){
+  var a = getAmt();
+  $('kwh').textContent = (a > 0) ? (a / TARIFF).toFixed(1) : '0';
+}
+document.querySelectorAll('.amt').forEach(function(b){
+  b.addEventListener('click', function(){
+    amount = parseInt(b.getAttribute('data-a'), 10);
+    useCustom = false; $('custom').value = '';
+    document.querySelectorAll('.amt').forEach(function(x){ x.classList.toggle('on', x === b); });
+    updateKwh();
+  });
+});
+$('custom').addEventListener('input', function(){
+  useCustom = $('custom').value !== '';
+  if (useCustom) document.querySelectorAll('.amt').forEach(function(x){ x.classList.remove('on'); });
+  updateKwh();
+});
+
+$('goPay').addEventListener('click', function(){
+  var m = $('meter').value.trim(), amt = getAmt();
+  setMsg('buyErr', '');
+  if (!/^\d{11}$/.test(m)) { setMsg('buyErr', t('meterErr'), 'bad'); return; }
+  if (!(amt > 0) || amt > 10000) { setMsg('buyErr', t('amtErr'), 'bad'); return; }
+  busy($('goPay'), function(){
+    return api('/api/orders', { method:'POST', body: JSON.stringify({ meter_no: m, amount: amt }) })
+      .then(function(o){
+        order = { id: o.order_id, kwh: o.kwh, amount: amt, meter: m, token: null, secret: o.claim_secret };
+        saveLocalOrder(order);
+        $('sum').textContent = amt + ' ETB = ' + o.kwh + ' kWh';
+        setMsg('payMsg', '');
+        $('resCard').hidden = true;
+        $('payCard').hidden = false;
+        $('payCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      })
+      .catch(function(e){ setMsg('buyErr', (e.status === 404) ? t('noMeter') : errText(e), 'bad'); });
+  });
+});
+
+$('confirm').addEventListener('click', function(){
+  if (!order) return;
+  if (mode === 'telebirr') { startTelebirr(); return; }
+  var ph = $('phone').value.trim(), pin = $('pin').value.trim();
+  if (!/^(09|07)\d{8}$/.test(ph)) { setMsg('payMsg', t('phoneErr'), 'bad'); return; }
+  if (!/^\d{6}$/.test(pin)) { setMsg('payMsg', t('pinErr'), 'bad'); return; }
+  busy($('confirm'), function(){
+    return api('/api/checkout', { method:'POST', body: JSON.stringify({ order_id: order.id, phone: ph, pin: pin }) })
+      .then(function(r){
+        $('pin').value = '';
+        if (r.status === 'PAID' && r.token) {
+          onPaid(r.token);
+        } else if (r.status === 'FAILED') {
+          order = null; $('payCard').hidden = true;
+          setMsg('buyErr', t('fail'), 'bad');
+        } else {
+          setMsg('payMsg', String(r.status), 'bad');
+        }
+      })
+      .catch(function(e){ setMsg('payMsg', errText(e), 'bad'); });
+  });
+});
+
+$('writeBtn').addEventListener('click', function(){
+  if (!order || !order.token) return;
+  if (addToCard(order.token, order.kwh, order.meter, order.id)) setMsg('wrMsg', t('written'), 'ok');
+  else setMsg('wrMsg', t('already'), '');
+  $('goMeter').hidden = false;
+});
+$('goMeter').addEventListener('click', function(){
+  if (order) $('mMeter').value = order.meter;
+  showTab('meter');
+});
+
+$('tap').addEventListener('click', function(){
+  var m = $('mMeter').value.trim();
+  setMsg('tapMsg', '');
+  if (!/^\d{11}$/.test(m)) { setMsg('tapMsg', t('meterErr'), 'bad'); return; }
+  var g = $('cardGfxM');
+  g.classList.add('tapped'); setTimeout(function(){ g.classList.remove('tapped'); }, 900);
+  if (!card.items.length) {
+    lcd('CARD NOT ACCEPTED', '-- kWh');
+    setMsg('tapMsg', t('emptyCard'), 'bad');
+    return;
+  }
+  busy($('tap'), function(){
+    var accepted = 0, added = 0, bal = null, chain = Promise.resolve();
+    card.items.slice().forEach(function(it){
+      chain = chain.then(function(){
+        return api('/api/meter/' + encodeURIComponent(m) + '/load', { method:'POST', body: JSON.stringify({ token: it.token }) })
+          .then(function(r){
+            if (r.result === 'CARD ACCEPTED') {
+              accepted++; added += it.kwh; bal = r.balance_kwh;
+              card.items = card.items.filter(function(x){ return x.token !== it.token; });
+            }
+          });
+      });
+    });
+    return chain.then(function(){
+      saveCard(); renderCard();
+      if (accepted > 0) {
+        lcd('CARD ACCEPTED', Number(bal).toFixed(1) + ' kWh');
+        setMsg('tapMsg', t('accepted') + ' (+' + added.toFixed(1) + ' kWh ' + t('added') + ')', 'ok');
+      } else {
+        lcd('CARD NOT ACCEPTED', '-- kWh');
+        setMsg('tapMsg', t('notAccepted'), 'bad');
+      }
+    }).catch(function(e){ saveCard(); renderCard(); setMsg('tapMsg', errText(e), 'bad'); });
+  });
+});
+
+function renderHistory(){
+  var box = $('hList');
+  if (!histLoaded) { box.innerHTML = ''; return; }
+  if (!histRows.length) { box.innerHTML = '<div class="hint">' + esc(t('histEmpty')) + '</div>'; return; }
+  var h = '<div class="scroll"><table><tr><th>' + esc(t('cDate')) + '</th><th>' + esc(t('cAmt')) + '</th><th>' +
+          esc(t('cKwh')) + '</th><th>' + esc(t('cStatus')) + '</th><th>' + esc(t('cAct')) + '</th></tr>';
+  histRows.forEach(function(o, idx){
+    var d = new Date(o.created * 1000).toLocaleString();
+    var act = '-', lo = getLocalOrder(o.id);
+    if (lo && o.status === 'PAID') {
+      act = onCardOrder(o.id) ? esc(t('onCard'))
+          : '<button type="button" class="ghost small" data-claim="' + esc(o.id) + '">' + esc(t('wrOne')) + '</button>';
+    } else if (lo && o.status === 'PENDING' && mode === 'telebirr') {
+      act = '<button type="button" class="ghost small" data-check="' + esc(o.id) + '">' + esc(t('checkBtn')) + '</button>';
+    }
+    h += '<tr><td>' + esc(d) + '</td><td>' + esc(o.amount) + '</td><td>' + esc(o.kwh) + '</td><td>' +
+         esc(t('st_' + o.status)) + '</td><td>' + act + '</td></tr>';
+  });
+  box.innerHTML = h + '</table></div>';
+}
+$('hList').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button[data-claim],button[data-check]') : null;
+  if (!b) return;
+  var id = b.getAttribute('data-claim') || b.getAttribute('data-check');
+  var lo = getLocalOrder(id);
+  if (!lo) return;
+  b.disabled = true;
+  claim(lo).then(function(r){
+    if (b.hasAttribute('data-claim') && r.status === 'PAID' && r.token) addToCard(r.token, r.kwh, r.meter_no, r.order_id);
+    var row = histRows.filter(function(x){ return x.id === id; })[0];
+    if (row && r.status) row.status = r.status;
+    renderHistory();
+  }).catch(function(err){ b.disabled = false; setMsg('hMsg', errText(err), 'bad'); });
+});
+$('hLoad').addEventListener('click', function(){
+  var m = $('hMeter').value.trim();
+  if (!/^\d{11}$/.test(m)) { setMsg('hMsg', t('meterErr'), 'bad'); return; }
+  busy($('hLoad'), function(){
+    return api('/api/history/' + encodeURIComponent(m))
+      .then(function(rows){ histRows = rows; histLoaded = true; setMsg('hMsg', ''); renderHistory(); })
+      .catch(function(e){ setMsg('hMsg', errText(e), 'bad'); });
+  });
+});
+
+function renderTickets(){
+  var box = $('tkList');
+  if (!tickets.length) { box.innerHTML = '<div class="hint">' + esc(t('csEmpty')) + '</div>'; return; }
+  box.innerHTML = tickets.map(function(k){
+    return '<div class="tk"><div class="ref">' + esc(t('csRef')) + ': ' + esc(k.ref) + '</div>' +
+           '<div class="meta">' + esc(k.meter) + ' / ' + esc(t('is_' + k.issue)) + '</div>' +
+           '<div>' + esc(k.desc) + '</div></div>';
+  }).join('');
+}
+$('csSubmit').addEventListener('click', function(){
+  var m = $('csMeter').value.trim(), issue = $('csIssue').value, d = $('csDesc').value.trim();
+  if (!/^\d{11}$/.test(m)) { setMsg('csMsg', t('meterErr'), 'bad'); return; }
+  if (!d) { setMsg('csMsg', t('descErr'), 'bad'); return; }
+  busy($('csSubmit'), function(){
+    return api('/api/tickets', { method:'POST', body: JSON.stringify({ meter_no: m, issue: issue, description: d }) })
+      .then(function(r){
+        tickets.unshift({ ref: r.ref, meter: m, issue: issue, desc: d });
+        $('csDesc').value = ''; setMsg('csMsg', ''); renderTickets();
+      })
+      .catch(function(e){ setMsg('csMsg', errText(e), 'bad'); });
+  });
+});
+
+function claim(lo){
+  return api('/api/orders/' + encodeURIComponent(lo.id) + '/claim', { method:'POST', body: JSON.stringify({ secret: lo.secret }) });
+}
+function onPaid(token){
+  order.token = String(token);
+  $('payCard').hidden = true;
+  setMsg('buyErr', t('success'), 'ok');
+  $('paidSum').textContent = t('paidKwh') + ' ' + order.kwh + ' kWh';
+  setMsg('wrMsg', '');
+  $('goMeter').hidden = true;
+  $('resCard').hidden = false;
+  $('resCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function navigate(url){
+  (window.eeuNavigate || function(u){ window.location.assign(u); })(url);
+}
+function startTelebirr(){
+  busy($('confirm'), function(){
+    return api('/api/orders/' + encodeURIComponent(order.id) + '/telebirr/start', { method:'POST', body: JSON.stringify({ secret: order.secret }) })
+      .then(function(r){ navigate(r.checkout_url); })
+      .catch(function(e){ setMsg('payMsg', (e.status === 502) ? t('startErr') : errText(e), 'bad'); });
+  });
+}
+function pollOrder(tries){
+  if (!order) return;
+  setMsg('buyErr', t('checking'), '');
+  claim(order).then(function(r){
+    if (r.status === 'PAID' && r.token) { onPaid(r.token); }
+    else if (r.status === 'FAILED') { setMsg('buyErr', t('fail'), 'bad'); order = null; }
+    else if (tries > 1) { setTimeout(function(){ pollOrder(tries - 1); }, 3000); }
+    else { setMsg('buyErr', t('stillPending'), 'bad'); }
+  }).catch(function(e){ setMsg('buyErr', errText(e), 'bad'); });
+}
+function applyMode(){
+  $('sbxFields').hidden = (mode === 'telebirr');
+  var key = (mode === 'telebirr') ? 'continueBtn' : 'confirmBtn';
+  $('confirm').setAttribute('data-i', key);
+  $('confirm').textContent = t(key);
+  document.querySelector('.banner').hidden = (mode === 'telebirr');
+}
+function handleReturn(){
+  var q = null;
+  try { q = new URLSearchParams(window.location.search).get('order'); } catch (e) {}
+  if (!q || !/^\d{8,24}$/.test(q)) return;
+  var lo = getLocalOrder(q);
+  try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+  if (!lo) return;
+  order = { id: lo.id, kwh: lo.kwh, amount: lo.amount, meter: lo.meter, secret: lo.secret, token: null };
+  pollOrder(40);
+}
+
+applyLang();
+updateKwh();
+api('/api/config').then(function(c){
+  if (c && c.payment_mode === 'telebirr') { mode = 'telebirr'; applyMode(); }
+}).catch(function(){}).then(handleReturn);
+})();
+</script>
+</body>
+</html>
